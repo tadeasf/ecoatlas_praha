@@ -1,0 +1,53 @@
+[project]
+name = "ecoatlas-praha"
+version = "0.1.0"
+description = "Prague Environmental OSINT Platform — air quality, noise, and water monitoring"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi[standard]",
+    "sqlmodel",
+    "httpx",
+    "apscheduler>=3.11,<4",
+    "loguru",
+    "pydantic-settings",
+    "jinja2",
+    "alembic",
+    "scalar-fastapi",
+    "python-multipart",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "pytest-asyncio",
+    "ruff",
+]
+docs = [
+    "mkdocs<2",
+    "mkdocs-material>=9.5",
+    "mkdocstrings[python]>=0.24",
+    "mkdocs-gen-files>=0.6",
+    "mkdocs-literate-nav>=0.6",
+    "mkdocs-section-index>=0.3",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["ecoatlas_praha"]
+
+[tool.pytest.ini_options]
+markers = ["integration: marks tests requiring network or real DB"]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

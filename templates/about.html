@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}About — EcoAtlas Praha{% endblock %}
+
+{% block content %}
+<h1>About EcoAtlas Praha</h1>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+    <h2>Data Sources</h2>
+    <table>
+        <thead>
+            <tr><th>Source</th><th>Data Type</th><th>Update Frequency</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="https://www.chmi.cz" style="color: var(--accent);">CHMU</a></td>
+                <td>Air quality measurements (PM10, PM2.5, NO2, O3, SO2)</td>
+                <td>Hourly</td>
+            </tr>
+            <tr>
+                <td><a href="https://golemio.cz" style="color: var(--accent);">Golemio</a></td>
+                <td>Air quality (secondary source)</td>
+                <td>Every 30 min</td>
+            </tr>
+            <tr>
+                <td><a href="https://www.iprpraha.cz" style="color: var(--accent);">IPR Praha</a></td>
+                <td>Noise pollution zones (strategic noise maps)</td>
+                <td>Annual update</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+    <h2>Air Quality Index (IKO)</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+        The Czech Air Quality Index (Index kvality ovzdusi) uses 6 bands.
+        The overall index equals the worst individual pollutant band.
+    </p>
+    <table>
+        <thead>
+            <tr><th>Band</th><th>Czech</th><th>English</th><th>Color</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><span class="aqi-badge aqi-1">1</span></td><td>Velmi dobra</td><td>Very good</td><td style="color: #379711;">#379711</td></tr>
+            <tr><td><span class="aqi-badge aqi-2">2</span></td><td>Dobra</td><td>Good</td><td style="color: #60c606;">#60c606</td></tr>
+            <tr><td><span class="aqi-badge aqi-3">3</span></td><td>Uspokojiva</td><td>Satisfactory</td><td style="color: #f9e814;">#f9e814</td></tr>
+            <tr><td><span class="aqi-badge aqi-4">4</span></td><td>Vyhovujici</td><td>Acceptable</td><td style="color: #f27e0f;">#f27e0f</td></tr>
+            <tr><td><span class="aqi-badge aqi-5">5</span></td><td>Spatna</td><td>Poor</td><td style="color: #e8351e;">#e8351e</td></tr>
+            <tr><td><span class="aqi-badge aqi-6">6</span></td><td>Velmi spatna</td><td>Very poor</td><td style="color: #8b1414;">#8b1414</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Technology</h2>
+    <p style="color: var(--text-secondary);">
+        Built with FastAPI, SQLModel, SQLite, HTMX, and Leaflet.
+        Source code and API documentation available at <a href="/docs" style="color: var(--accent);">/docs</a>.
+    </p>
+</div>
+{% endblock %}

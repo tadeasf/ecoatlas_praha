@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ station.name }} — EcoAtlas Praha{% endblock %}
+
+{% block content %}
+<h1>{{ station.name }}</h1>
+<p style="color: var(--text-muted);">
+    Station {{ station.id }} &bull; {{ station.district or 'N/A' }} &bull;
+    {{ station.station_type or 'N/A' }}
+</p>
+
+{% if aqi %}
+<div class="card" style="margin: 1rem 0;">
+    <div style="display: flex; align-items: center; gap: 1rem;">
+        <span class="aqi-badge aqi-{{ aqi.aqi_value }}">{{ aqi.aqi_value }}</span>
+        <div>
+            <div class="stat-value aqi-{{ aqi.aqi_value }}">{{ aqi.aqi_category }}</div>
+            <div class="stat-label">Current Air Quality Index (IKO)</div>
+            {% if aqi.dominant_pollutant %}
+            <div style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">
+                Dominant pollutant: {{ aqi.dominant_pollutant }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<h2>Current Measurements</h2>
+<div hx-get="/partials/measurements-table?station_id={{ station.id }}" hx-trigger="load, every 5m" hx-swap="innerHTML">
+    <p style="color: var(--text-muted);">Loading measurements...</p>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+<table>
+    <thead>
+        <tr>
+            <th>Pollutant</th>
+            <th>Value (ug/m3)</th>
+            <th>Time</th>
+            <th>Type</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for m in measurements %}
+        <tr>
+            <td><strong>{{ m.pollutant }}</strong></td>
+            <td style="font-family: var(--font-mono);">{{ "%.1f"|format(m.value) }}</td>
+            <td style="color: var(--text-muted);">{{ m.measured_at.strftime('%H:%M %d.%m') }}</td>
+            <td style="color: var(--text-muted);">{{ m.value_type }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" style="color: var(--text-muted);">No measurements available.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>

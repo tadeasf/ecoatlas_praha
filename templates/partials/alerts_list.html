@@ -1,0 +1,14 @@
+{% if alerts %}
+{% for alert in alerts %}
+<div class="alert alert-danger">
+    <strong>{{ alert.station_id }}</strong> — {{ alert.pollutant }}:
+    <span style="font-family: var(--font-mono);">{{ alert.value }} ug/m3</span>
+    (limit: {{ alert.limit }}, exceeded by {{ alert.exceedance_pct }}%)
+    <span style="color: var(--text-muted); font-size: 0.8rem;">{{ alert.measured_at }}</span>
+</div>
+{% endfor %}
+{% else %}
+<div class="card" style="text-align: center; color: var(--text-muted);">
+    No limit exceedances in the last 24 hours.
+</div>
+{% endif %}

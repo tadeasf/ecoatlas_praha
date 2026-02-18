@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}EcoAtlas Praha — Dashboard{% endblock %}
+
+{% block content %}
+<h1>Prague Air Quality Dashboard</h1>
+
+<div class="card-grid" hx-get="/partials/aqi-overview" hx-trigger="load, every 5m" hx-swap="innerHTML">
+    <div class="card">
+        <p class="stat-label">Loading live data...</p>
+    </div>
+</div>
+
+<h2>Station Overview</h2>
+<div hx-get="/partials/station-cards" hx-trigger="load" hx-swap="innerHTML">
+    <p style="color: var(--text-muted);">Loading stations...</p>
+</div>
+
+<h2>Recent Alerts</h2>
+<div hx-get="/partials/alerts-list" hx-trigger="load, every 2m" hx-swap="innerHTML">
+    <p style="color: var(--text-muted);">Checking for alerts...</p>
+</div>
+{% endblock %}

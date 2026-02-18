@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Active Alerts — EcoAtlas Praha{% endblock %}
+
+{% block content %}
+<h1>Active Alerts</h1>
+<p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+    Measurements exceeding recommended limits in the last 24 hours.
+    <span class="htmx-indicator">Refreshing...</span>
+</p>
+
+<div hx-get="/partials/alerts-list" hx-trigger="load, every 2m" hx-swap="innerHTML" hx-indicator=".htmx-indicator">
+    <p style="color: var(--text-muted);">Loading alerts...</p>
+</div>
+{% endblock %}

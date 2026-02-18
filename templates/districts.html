@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}District Comparison — EcoAtlas Praha{% endblock %}
+
+{% block content %}
+<h1>District Comparison</h1>
+<p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+    Comparing environmental quality across Prague districts.
+</p>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>District</th>
+                <th>Stations</th>
+                <th>Avg AQI</th>
+                <th>Avg Noise (dB)</th>
+                <th>Score</th>
+            </tr>
+        </thead>
+        <tbody hx-get="/partials/district-rows" hx-trigger="load" hx-swap="innerHTML">
+            <tr><td colspan="5" style="color: var(--text-muted);">Loading...</td></tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}

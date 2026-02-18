@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EcoAtlas Praha{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <a href="/" class="logo">EcoAtlas<span>.Praha</span></a>
+            <ul class="nav-links">
+                <li><a href="/" {% if active_page == 'home' %}class="active"{% endif %}>Dashboard</a></li>
+                <li><a href="/map" {% if active_page == 'map' %}class="active"{% endif %}>Map</a></li>
+                <li><a href="/districts" {% if active_page == 'districts' %}class="active"{% endif %}>Districts</a></li>
+                <li><a href="/alerts" {% if active_page == 'alerts' %}class="active"{% endif %}>Alerts</a></li>
+                <li><a href="/about" {% if active_page == 'about' %}class="active"{% endif %}>About</a></li>
+                <li><a href="/docs">API</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            EcoAtlas Praha &mdash; Environmental monitoring for Prague
+            &bull; Data: <a href="https://www.chmi.cz">CHMU</a>,
+            <a href="https://golemio.cz">Golemio</a>,
+            <a href="https://www.iprpraha.cz">IPR Praha</a>
+            &bull; <a href="/docs">API Docs</a>
+        </div>
+    </footer>
+
+    <script src="/static/js/map.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

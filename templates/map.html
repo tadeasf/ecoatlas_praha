@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}EcoAtlas Praha — Map{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <h1>Environmental Map</h1>
+    <div style="display: flex; gap: 0.5rem;">
+        <button class="btn btn-primary" onclick="loadAirQualityData()">Refresh</button>
+    </div>
+</div>
+<div id="map"></div>
+{% endblock %}
