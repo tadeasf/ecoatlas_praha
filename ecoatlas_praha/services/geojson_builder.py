@@ -51,6 +51,23 @@ def build_air_quality_geojson(
     return {"type": "FeatureCollection", "features": features}
 
 
+def _round_coordinates(coords: Any, precision: int = 5) -> Any:
+    """Recursively round coordinate values to reduce payload size.
+
+    Args:
+        coords: GeoJSON coordinates (nested lists of floats).
+        precision: Decimal places to keep (5 ≈ 1m accuracy).
+
+    Returns:
+        Coordinates with rounded values.
+    """
+    if isinstance(coords, (int, float)):
+        return round(coords, precision)
+    if isinstance(coords, list):
+        return [_round_coordinates(c, precision) for c in coords]
+    return coords
+
+
 def build_noise_geojson(zones: list[dict[str, Any]]) -> dict[str, Any]:
     """Build GeoJSON FeatureCollection for noise map layer.
 
@@ -67,6 +84,9 @@ def build_noise_geojson(zones: list[dict[str, Any]]) -> dict[str, Any]:
         geometry = zone.get("geometry_geojson", "{}")
         if isinstance(geometry, str):
             geometry = json.loads(geometry)
+
+        if "coordinates" in geometry:
+            geometry["coordinates"] = _round_coordinates(geometry["coordinates"])
 
         features.append(
             {

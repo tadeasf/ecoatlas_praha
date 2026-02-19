@@ -1,0 +1,29 @@
+<div class="noise-stat-grid">
+    {% if overall.zone_count %}
+    <div class="card">
+        <div class="stat-value">{{ overall.zone_count }}</div>
+        <div class="stat-label">Total Noise Zones</div>
+        {% if overall.avg_db_high %}
+        <div style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">
+            Avg: {{ "%.1f"|format(overall.avg_db_high) }} dB
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% for src in sources %}
+    <div class="card">
+        <div class="stat-value" style="font-size: 1.5rem;">{{ src.count }}</div>
+        <div class="stat-label">{{ src.noise_source | capitalize }}</div>
+        {% if src.avg_db_high %}
+        <div style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">
+            Avg: {{ "%.1f"|format(src.avg_db_high) }} dB
+        </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="card">
+        <p style="color: var(--text-muted);">No noise data available yet.</p>
+    </div>
+    {% endfor %}
+</div>

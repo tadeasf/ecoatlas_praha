@@ -1,3 +1,4 @@
+from sqlalchemy import Index
 from sqlmodel import Field, SQLModel
 
 
@@ -5,6 +6,11 @@ class NoiseZone(SQLModel, table=True):
     """Noise pollution zone from IPR Praha data."""
 
     __tablename__ = "noise_zones"
+    __table_args__ = (
+        Index("ix_noise_zones_district", "district"),
+        Index("ix_noise_zones_noise_source", "noise_source"),
+        Index("ix_noise_zones_indicator", "indicator"),
+    )
 
     id: int | None = Field(default=None, primary_key=True)
     zone_id: str = Field(index=True)

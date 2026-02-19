@@ -6,6 +6,7 @@ or directly from the ArcGIS REST API at mp.iprpraha.cz.
 
 import json
 from pathlib import Path
+from typing import Any
 
 import httpx
 from loguru import logger
@@ -13,6 +14,10 @@ from sqlmodel import Session, select
 
 from ecoatlas_praha.models.ingestion_log import IngestionLog
 from ecoatlas_praha.models.noise import NoiseZone
+from ecoatlas_praha.services.spatial import (
+    find_district_for_polygon,
+    load_district_boundaries,
+)
 
 # Official IPR Praha ArcGIS Feature Service endpoints
 IPR_NOISE_DAY_URL = (
@@ -31,11 +36,30 @@ _QUERY_PARAMS = {
 }
 
 
+def _resolve_district(
+    geometry: dict[str, Any],
+    boundaries: list[dict[str, Any]],
+) -> str | None:
+    """Determine district via spatial join on polygon centroid.
+
+    Args:
+        geometry: GeoJSON geometry dict.
+        boundaries: Pre-loaded district boundaries.
+
+    Returns:
+        District name or None.
+    """
+    if not geometry:
+        return None
+    return find_district_for_polygon(geometry, boundaries)
+
+
 def _upsert_features(
     session: Session,
     features: list[dict],
     indicator: str,
     noise_source: str,
+    boundaries: list[dict[str, Any]] | None = None,
 ) -> tuple[int, int]:
     """Insert noise zone features, skipping duplicates.
 
@@ -44,10 +68,14 @@ def _upsert_features(
         features: GeoJSON features list.
         indicator: Noise indicator (Lden or Ln).
         noise_source: Source classification for these zones.
+        boundaries: Pre-loaded district boundaries for spatial join.
 
     Returns:
         Tuple of (inserted, skipped) counts.
     """
+    if boundaries is None:
+        boundaries = load_district_boundaries()
+
     inserted = 0
     skipped = 0
 
@@ -67,10 +95,12 @@ def _upsert_features(
             skipped += 1
             continue
 
+        district = props.get("MC_NAZEV") or _resolve_district(geometry, boundaries)
+
         session.add(
             NoiseZone(
                 zone_id=zone_id,
-                district=props.get("MC_NAZEV"),
+                district=district,
                 noise_source=noise_source,
                 indicator=indicator,
                 db_low=float(props.get("db_lo", props.get("DB_OD", 0))),
@@ -97,17 +127,21 @@ async def fetch_noise_from_api(session: Session) -> IngestionLog:
     """
     total_inserted = 0
     total_skipped = 0
+    boundaries = load_district_boundaries()
 
     try:
         async with httpx.AsyncClient(timeout=60.0) as client:
-            for url, indicator in [(IPR_NOISE_DAY_URL, "Lden"), (IPR_NOISE_NIGHT_URL, "Ln")]:
+            for url, indicator in [
+                (IPR_NOISE_DAY_URL, "Lden"),
+                (IPR_NOISE_NIGHT_URL, "Ln"),
+            ]:
                 logger.info("Fetching noise data: {} from IPR Praha API", indicator)
                 resp = await client.get(url, params=_QUERY_PARAMS)
                 resp.raise_for_status()
                 data = resp.json()
 
                 features = data.get("features", [])
-                ins, skip = _upsert_features(session, features, indicator, "road")
+                ins, skip = _upsert_features(session, features, indicator, "road", boundaries)
                 total_inserted += ins
                 total_skipped += skip
                 logger.info(
@@ -159,6 +193,7 @@ def import_noise_geojson(session: Session, geojson_path: Path) -> IngestionLog:
     """
     inserted = 0
     skipped = 0
+    boundaries = load_district_boundaries()
 
     try:
         with open(geojson_path, encoding="utf-8") as f:
@@ -166,7 +201,11 @@ def import_noise_geojson(session: Session, geojson_path: Path) -> IngestionLog:
 
         features = data.get("features", [])
         inserted, skipped = _upsert_features(
-            session, features, indicator="Lden", noise_source="road"
+            session,
+            features,
+            indicator="Lden",
+            noise_source="road",
+            boundaries=boundaries,
         )
 
         session.commit()
@@ -196,3 +235,37 @@ def import_noise_geojson(session: Session, geojson_path: Path) -> IngestionLog:
         log.status,
     )
     return log
+
+
+def backfill_noise_districts(session: Session) -> int:
+    """Backfill district field for noise zones where it is NULL.
+
+    Loads each zone's geometry_geojson, computes centroid, and finds
+    the enclosing Prague district via spatial join.
+
+    Args:
+        session: DB session.
+
+    Returns:
+        Number of zones updated.
+    """
+    boundaries = load_district_boundaries()
+    zones = session.exec(select(NoiseZone).where(NoiseZone.district.is_(None))).all()
+
+    updated = 0
+    for zone in zones:
+        district = _resolve_district(json.loads(zone.geometry_geojson), boundaries)
+        if district:
+            zone.district = district
+            session.add(zone)
+            updated += 1
+
+    if updated:
+        session.commit()
+
+    logger.info(
+        "Noise district backfill: {} of {} NULL zones updated",
+        updated,
+        len(zones),
+    )
+    return updated

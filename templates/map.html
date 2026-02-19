@@ -8,5 +8,53 @@
         <button class="btn btn-primary" onclick="loadAirQualityData()">Refresh</button>
     </div>
 </div>
-<div id="map"></div>
+<div class="map-wrapper">
+    <div id="map"></div>
+    <div class="layer-panel" id="layer-panel">
+        <h3>Layers</h3>
+        <label>
+            <input type="checkbox" id="layer-air" checked onchange="toggleLayer('air', this.checked)">
+            Air Quality Stations
+        </label>
+        <label>
+            <input type="checkbox" id="layer-district" onchange="toggleLayer('district', this.checked)">
+            District Scores (Choropleth)
+        </label>
+        <label>
+            <input type="checkbox" id="layer-noise" onchange="toggleLayer('noise', this.checked)">
+            Noise Zones
+        </label>
+        <label>
+            <input type="checkbox" id="layer-water" onchange="toggleLayer('water', this.checked)">
+            Water Stations
+        </label>
+        <label>
+            <input type="checkbox" id="layer-temperature" onchange="toggleLayer('temperature', this.checked)">
+            Temperature
+        </label>
+
+        <div id="noise-filters" style="display: none; margin-top: 0.75rem; border-top: 1px solid var(--border); padding-top: 0.5rem;">
+            <label style="font-size: 0.8rem; color: var(--text-muted);">Noise Source</label>
+            <select id="noise-source-filter" onchange="loadNoiseLayer()">
+                <option value="">All</option>
+                <option value="road">Road</option>
+                <option value="rail">Rail</option>
+                <option value="air">Air</option>
+                <option value="industry">Industry</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<div class="time-slider-panel" id="time-slider-panel">
+    <label>Historical Air Quality</label>
+    <input type="range" id="time-slider" min="0" max="168" value="168" step="1"
+           oninput="onTimeSliderInput(this.value)">
+    <div class="slider-label">
+        <span>7 days ago</span>
+        <span id="time-slider-label">Now (live)</span>
+        <span>Now</span>
+    </div>
+    <button class="btn" id="live-btn" onclick="resetToLive()" style="display: none;">Back to Live</button>
+</div>
 {% endblock %}

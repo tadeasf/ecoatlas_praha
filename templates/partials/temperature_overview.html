@@ -1,0 +1,29 @@
+{% if temperatures %}
+<div class="card-grid" style="grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));">
+    {% for t in temperatures %}
+    <div class="card" style="border-left: 3px solid
+        {% if t.status == 'too_cold' %}var(--info-color, #3b82f6)
+        {% elif t.status == 'too_hot' %}var(--danger-color, #ef4444)
+        {% else %}var(--success-color, #22c55e){% endif %};">
+        <p class="stat-label">{{ t.district }}</p>
+        <p class="stat-value">{{ t.temperature_c }}°C</p>
+        {% if t.feels_like_c %}
+        <p style="color: var(--text-muted); font-size: 0.8rem;">
+            Feels like {{ t.feels_like_c }}°C
+        </p>
+        {% endif %}
+        <p style="font-size: 0.75rem; margin-top: 0.25rem;">
+            {% if t.status == 'too_cold' %}
+            <span style="color: var(--info-color, #3b82f6);">{{ t.deviation }}°C below ideal</span>
+            {% elif t.status == 'too_hot' %}
+            <span style="color: var(--danger-color, #ef4444);">+{{ t.deviation }}°C above ideal</span>
+            {% else %}
+            <span style="color: var(--success-color, #22c55e);">Comfortable</span>
+            {% endif %}
+        </p>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p style="color: var(--text-muted);">No temperature data available yet.</p>
+{% endif %}

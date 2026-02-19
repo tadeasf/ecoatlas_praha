@@ -3,6 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from ecoatlas_praha.models.noise import NoiseZone
 from ecoatlas_praha.models.station import Station
 
 
@@ -69,3 +70,43 @@ class TestPartials:
     ) -> None:
         resp = client.get(f"/partials/measurements-table?station_id={station_id}")
         assert resp.status_code == 200
+
+    def test_measurements_table_with_iko(
+        self, client: TestClient, sample_measurements: list
+    ) -> None:
+        resp = client.get("/partials/measurements-table?station_id=ALIB")
+        assert resp.status_code == 200
+        assert "iko-band" in resp.text
+
+    def test_district_rows_with_noise(
+        self,
+        client: TestClient,
+        sample_station: Station,
+        sample_aqi,
+        sample_noise_zone: NoiseZone,
+    ) -> None:
+        resp = client.get("/partials/district-rows")
+        assert resp.status_code == 200
+        assert "dB" in resp.text
+
+    def test_noise_summary(self, client: TestClient) -> None:
+        resp = client.get("/partials/noise-summary")
+        assert resp.status_code == 200
+
+    def test_noise_summary_with_data(
+        self, client: TestClient, sample_noise_zone: NoiseZone
+    ) -> None:
+        resp = client.get("/partials/noise-summary")
+        assert resp.status_code == 200
+        assert "road" in resp.text.lower() or "Road" in resp.text
+
+    def test_district_detail(
+        self,
+        client: TestClient,
+        sample_station: Station,
+        sample_aqi,
+        sample_noise_zone: NoiseZone,
+    ) -> None:
+        resp = client.get("/partials/district-detail?district=Praha+4")
+        assert resp.status_code == 200
+        assert "Praha 4" in resp.text or "score" in resp.text.lower()

@@ -8,6 +8,7 @@ from ecoatlas_praha.models.measurement import (
 )
 from ecoatlas_praha.models.noise import NoiseZone
 from ecoatlas_praha.models.station import Station, StationBase, StationCreate, StationRead
+from ecoatlas_praha.models.temperature import TemperatureHourly, TemperatureMonthlyNorm
 from ecoatlas_praha.models.water import WaterMeasurement, WaterStation
 
 __all__ = [
@@ -24,6 +25,8 @@ __all__ = [
     "StationBase",
     "StationCreate",
     "StationRead",
+    "TemperatureHourly",
+    "TemperatureMonthlyNorm",
     "WaterMeasurement",
     "WaterStation",
 ]

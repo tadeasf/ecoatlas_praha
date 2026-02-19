@@ -1,16 +1,37 @@
 {% for d in districts %}
-<tr>
+<tr class="expandable"
+    hx-get="/partials/district-detail?district={{ d.district|urlencode }}"
+    hx-target="#detail-{{ loop.index }}"
+    hx-swap="innerHTML"
+    hx-trigger="click"
+    onclick="this.classList.toggle('expanded')">
     <td><strong>{{ d.district }}</strong></td>
     <td>{{ d.station_count }}</td>
     <td>
         {% if d.avg_aqi %}
-        <span class="aqi-{{ d.avg_aqi|int }}">{{ "%.1f"|format(d.avg_aqi) }}</span>
+            {% if d.is_interpolated %}
+            <span class="aqi-{{ d.avg_aqi|int }}" style="font-style: italic;"
+                  title="Estimated from {{ d.nearest_station_name }} ({{ d.distance_km }} km)">
+                ~{{ "%.1f"|format(d.avg_aqi) }}
+            </span>
+            {% else %}
+            <span class="aqi-{{ d.avg_aqi|int }}">{{ "%.1f"|format(d.avg_aqi) }}</span>
+            {% endif %}
         {% else %}
         <span style="color: var(--text-muted);">N/A</span>
         {% endif %}
     </td>
-    <td>{{ d.avg_noise or 'N/A' }}</td>
+    <td>
+        {% if d.avg_noise %}
+        {{ "%.1f"|format(d.avg_noise) }} dB
+        {% else %}
+        <span style="color: var(--text-muted);">N/A</span>
+        {% endif %}
+    </td>
     <td style="font-family: var(--font-mono);">{{ d.score }}</td>
+</tr>
+<tr>
+    <td colspan="5" id="detail-{{ loop.index }}" style="padding: 0;"></td>
 </tr>
 {% else %}
 <tr><td colspan="5" style="color: var(--text-muted);">No district data available yet.</td></tr>

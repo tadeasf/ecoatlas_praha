@@ -1,12 +1,13 @@
 """Composite environment score for Prague districts.
 
-Weighted combination of air quality, noise, and water quality metrics,
-normalized to a 0-100 scale (100 = best).
+Weighted combination of air quality, noise, water quality, and temperature
+metrics, normalized to a 0-100 scale (100 = best).
 """
 
-WEIGHT_AIR = 0.50
-WEIGHT_NOISE = 0.30
-WEIGHT_WATER = 0.20
+WEIGHT_AIR = 0.40
+WEIGHT_NOISE = 0.25
+WEIGHT_WATER = 0.15
+WEIGHT_TEMPERATURE = 0.20
 
 
 def _normalize_air_score(avg_iko: float) -> float:
@@ -49,10 +50,26 @@ def _normalize_water_score(quality_index: float) -> float:
     return max(0.0, min(100.0, quality_index))
 
 
+def _normalize_temperature_score(deviation: float) -> float:
+    """Convert temperature deviation from ideal to 0-100 score.
+
+    A deviation of 0 gives 100 (perfect). Deviations up to ±15°C
+    linearly reduce the score to 0.
+
+    Args:
+        deviation: Temperature deviation from ideal midpoint (°C).
+
+    Returns:
+        Normalized score 0-100.
+    """
+    return max(0.0, min(100.0, (15.0 - abs(deviation)) / 15.0 * 100.0))
+
+
 def compute_district_score(
     air: float | None = None,
     noise: float | None = None,
     water: float | None = None,
+    temperature_deviation: float | None = None,
 ) -> float:
     """Compute weighted composite environment score for a district.
 
@@ -60,6 +77,7 @@ def compute_district_score(
         air: Average IKO index (1-6). None if no data.
         noise: Average noise in dB. None if no data.
         water: Water quality index (0-100). None if no data.
+        temperature_deviation: Temperature deviation from ideal (°C). None if no data.
 
     Returns:
         Composite score 0-100. Only components with data are included.
@@ -72,6 +90,8 @@ def compute_district_score(
         components.append((WEIGHT_NOISE, _normalize_noise_score(noise)))
     if water is not None:
         components.append((WEIGHT_WATER, _normalize_water_score(water)))
+    if temperature_deviation is not None:
+        components.append((WEIGHT_TEMPERATURE, _normalize_temperature_score(temperature_deviation)))
 
     if not components:
         return 0.0

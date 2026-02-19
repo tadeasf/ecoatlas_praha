@@ -1,0 +1,39 @@
+<div class="district-detail">
+    <div class="detail-grid">
+        <div class="card">
+            <h3>Environment Score</h3>
+            <div class="stat-value">{{ score }}</div>
+            <div class="stat-label">out of 100</div>
+            <div style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">
+                {% if avg_aqi %}Air (IKO): {{ avg_aqi }}{% endif %}
+                {% if avg_noise %} &bull; Noise: {{ "%.1f"|format(avg_noise) }} dB{% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Stations ({{ stations|length }})</h3>
+            {% for s in stations %}
+            <div style="margin-bottom: 0.3rem;">
+                <a href="/station/{{ s.id }}" style="color: var(--accent); text-decoration: none; font-size: 0.9rem;">
+                    {{ s.name }}
+                </a>
+                <span style="color: var(--text-muted); font-size: 0.8rem;"> ({{ s.station_type or 'N/A' }})</span>
+            </div>
+            {% else %}
+            <p style="color: var(--text-muted); font-size: 0.85rem;">No stations in this district.</p>
+            {% endfor %}
+        </div>
+
+        <div class="card">
+            <h3>Noise Breakdown</h3>
+            {% for n in noise_by_source %}
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.3rem; font-size: 0.9rem;">
+                <span>{{ n.noise_source | capitalize }}</span>
+                <span style="color: var(--text-muted);">{{ n.count }} zones{% if n.avg_db %} &bull; {{ n.avg_db }} dB{% endif %}</span>
+            </div>
+            {% else %}
+            <p style="color: var(--text-muted); font-size: 0.85rem;">No noise data for this district.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>

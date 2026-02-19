@@ -15,7 +15,10 @@ from sqlmodel import Session, SQLModel, create_engine
 import ecoatlas_praha.models  # noqa: F401
 from ecoatlas_praha.models.aqi import AqiHourly
 from ecoatlas_praha.models.measurement import Measurement
+from ecoatlas_praha.models.noise import NoiseZone
 from ecoatlas_praha.models.station import Station
+from ecoatlas_praha.models.temperature import TemperatureHourly, TemperatureMonthlyNorm
+from ecoatlas_praha.models.water import WaterStation
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
@@ -130,3 +133,87 @@ def sample_aqi(session: Session, sample_station: Station) -> AqiHourly:
     session.commit()
     session.refresh(aqi)
     return aqi
+
+
+@pytest.fixture
+def sample_noise_zone(session: Session) -> NoiseZone:
+    """Insert and return a sample noise zone for Praha 4."""
+    zone = NoiseZone(
+        zone_id="NZ-001",
+        district="Praha 4",
+        noise_source="road",
+        indicator="Lden",
+        db_low=55.0,
+        db_high=65.0,
+        geometry_geojson='{"type":"Polygon","coordinates":[[[14.4,50.0],[14.5,50.0],[14.5,50.1],[14.4,50.1],[14.4,50.0]]]}',
+        year=2022,
+    )
+    session.add(zone)
+    session.commit()
+    session.refresh(zone)
+    return zone
+
+
+@pytest.fixture
+def sample_water_station(session: Session) -> WaterStation:
+    """Insert and return a sample water station."""
+    ws = WaterStation(
+        id="W001",
+        name="Vltava - Braník",
+        river="Vltava",
+        latitude=50.04,
+        longitude=14.41,
+        district="Praha 4",
+    )
+    session.add(ws)
+    session.commit()
+    session.refresh(ws)
+    return ws
+
+
+@pytest.fixture
+def sample_temperature(session: Session) -> TemperatureHourly:
+    """Insert and return a sample temperature record."""
+    temp = TemperatureHourly(
+        district="Praha 1",
+        timestamp=datetime(2026, 2, 18, 12, 0, 0),
+        temperature_c=3.5,
+        feels_like_c=1.2,
+        humidity_pct=72.0,
+    )
+    session.add(temp)
+    session.commit()
+    session.refresh(temp)
+    return temp
+
+
+@pytest.fixture
+def sample_temperature_norms(session: Session) -> list[TemperatureMonthlyNorm]:
+    """Insert and return monthly temperature norms."""
+    norms = []
+    norm_data = [
+        (-3.0, 2.0),
+        (-2.0, 4.0),
+        (1.0, 9.0),
+        (5.0, 15.0),
+        (9.0, 20.0),
+        (13.0, 24.0),
+        (15.0, 26.0),
+        (14.0, 26.0),
+        (10.0, 21.0),
+        (5.0, 14.0),
+        (1.0, 7.0),
+        (-2.0, 3.0),
+    ]
+    for month, (low, high) in enumerate(norm_data, start=1):
+        norm = TemperatureMonthlyNorm(
+            month=month,
+            ideal_temp_low=low,
+            ideal_temp_high=high,
+        )
+        session.add(norm)
+        norms.append(norm)
+    session.commit()
+    for n in norms:
+        session.refresh(n)
+    return norms

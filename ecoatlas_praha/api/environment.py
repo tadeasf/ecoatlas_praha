@@ -1,10 +1,14 @@
 """Environment overview API endpoints."""
 
+from datetime import datetime, timedelta
 from typing import Any
 
 from fastapi import APIRouter, Query
+from sqlalchemy import func
+from sqlmodel import select
 
 from ecoatlas_praha.api.dependencies import SessionDep
+from ecoatlas_praha.models.aqi import AqiHourly
 from ecoatlas_praha.services.air_quality import (
     get_aqi_stats,
     get_limit_exceedances,
@@ -57,3 +61,35 @@ def get_trends(
 ) -> list[dict[str, Any]]:
     """Get hourly trend data for a station/pollutant."""
     return get_station_trend(session, station_id, pollutant, hours)
+
+
+@router.get("/city-trend")
+def get_city_trend(
+    session: SessionDep,
+    hours: int = Query(24, ge=1, le=8760),
+) -> list[dict[str, Any]]:
+    """Get hourly city-wide average AQI trend.
+
+    Groups aqi_hourly by hour and averages across all stations.
+    """
+    cutoff = datetime.utcnow() - timedelta(hours=hours)
+
+    stmt = (
+        select(
+            func.strftime("%Y-%m-%dT%H:00:00", AqiHourly.computed_at).label("hour"),
+            func.avg(AqiHourly.aqi_value).label("avg_aqi"),
+            func.count(AqiHourly.station_id).label("station_count"),
+        )
+        .where(AqiHourly.computed_at >= cutoff)
+        .group_by(func.strftime("%Y-%m-%dT%H:00:00", AqiHourly.computed_at))
+        .order_by(func.strftime("%Y-%m-%dT%H:00:00", AqiHourly.computed_at))
+    )
+
+    return [
+        {
+            "hour": row.hour,
+            "avg_aqi": round(float(row.avg_aqi), 2) if row.avg_aqi else None,
+            "station_count": row.station_count,
+        }
+        for row in session.exec(stmt).all()
+    ]
