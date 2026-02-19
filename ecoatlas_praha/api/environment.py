@@ -14,8 +14,11 @@ from ecoatlas_praha.services.air_quality import (
     get_limit_exceedances,
     get_station_trend,
 )
-from ecoatlas_praha.services.environment_score import compute_district_score
-from ecoatlas_praha.services.noise_service import get_noise_stats
+from ecoatlas_praha.services.environment_score import (
+    compute_district_score,
+    compute_noise_sub_score,
+)
+from ecoatlas_praha.services.noise_service import get_noise_stats_by_period
 
 router = APIRouter(prefix="/environment", tags=["environment"])
 
@@ -27,18 +30,24 @@ def get_environment_score(
 ) -> dict[str, Any]:
     """Get composite environment score for a district or city-wide."""
     air_stats = get_aqi_stats(session)
-    noise_stats = get_noise_stats(session, district)
+    noise_periods = get_noise_stats_by_period(session, district)
 
     air_val = air_stats["avg_aqi"]
-    noise_val = noise_stats["avg_db_high"]
+    day_db = noise_periods["day"]["avg_db_high"] if noise_periods["day"] else None
+    night_db = noise_periods["night"]["avg_db_high"] if noise_periods["night"] else None
+    noise_sub = compute_noise_sub_score(day_db=day_db, night_db=night_db)
 
-    score = compute_district_score(air=air_val, noise=noise_val)
+    score = compute_district_score(air=air_val, noise=noise_sub)
     return {
         "score": score,
         "district": district or "Praha (city-wide)",
         "components": {
             "air_quality": {"avg_aqi": air_val},
-            "noise": {"avg_db_high": noise_val},
+            "noise": {
+                "day_db": day_db,
+                "night_db": night_db,
+                "sub_score": noise_sub,
+            },
         },
     }
 

@@ -190,6 +190,7 @@ async function loadWaterLayer() {
 // ── District choropleth layer ─────────────────────────────────────────
 
 function scoreToColor(score) {
+    if (score == null) return '#555570';
     if (score >= 80) return '#379711';
     if (score >= 60) return '#60c606';
     if (score >= 40) return '#f9e814';
@@ -215,27 +216,30 @@ async function loadDistrictLayer() {
             style: function(feature) {
                 const name = feature.properties.district;
                 const data = scoreMap[name];
-                const score = data ? data.score : 0;
+                const score = data ? data.score : null;
+                const isNull = score == null;
                 return {
                     fillColor: scoreToColor(score),
-                    fillOpacity: 0.25,
+                    fillOpacity: isNull ? 0.1 : 0.25,
                     color: scoreToColor(score),
                     weight: 2,
-                    opacity: 0.7
+                    opacity: isNull ? 0.4 : 0.7,
+                    dashArray: isNull ? '5,5' : null
                 };
             },
             onEachFeature: function(feature, layer) {
                 const name = feature.properties.district;
                 const data = scoreMap[name];
-                const score = data ? data.score : 'N/A';
+                const score = data && data.score != null ? data.score : 'N/A';
                 const aqi = data && data.avg_aqi ? data.avg_aqi : 'N/A';
-                const noise = data && data.avg_noise ? data.avg_noise + ' dB' : 'N/A';
+                const dayDb = data && data.noise_day_db != null ? data.noise_day_db + ' dB' : '–';
+                const nightDb = data && data.noise_night_db != null ? data.noise_night_db + ' dB' : '–';
                 layer.bindPopup(`
                     <div style="font-family: 'Inter', sans-serif;">
                         <strong>${name}</strong><br>
-                        Score: <b>${score}</b>/100<br>
+                        Score: <b>${score}</b>${score !== 'N/A' ? '/100' : ''}<br>
                         Avg AQI: ${aqi}<br>
-                        Avg Noise: ${noise}
+                        Noise D: ${dayDb} / N: ${nightDb}
                     </div>
                 `);
             }

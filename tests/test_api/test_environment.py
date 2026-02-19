@@ -6,11 +6,16 @@ from ecoatlas_praha.models.aqi import AqiHourly
 
 
 def test_environment_score(client: TestClient) -> None:
+    """Score with no data returns null (insufficient data)."""
     resp = client.get("/api/v1/environment/score")
     assert resp.status_code == 200
     data = resp.json()
     assert "score" in data
+    assert data["score"] is None  # No air or noise data → null
     assert "components" in data
+    assert "noise" in data["components"]
+    assert "day_db" in data["components"]["noise"]
+    assert "night_db" in data["components"]["noise"]
 
 
 def test_alerts_empty(client: TestClient) -> None:

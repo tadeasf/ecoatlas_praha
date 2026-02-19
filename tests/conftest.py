@@ -155,6 +155,25 @@ def sample_noise_zone(session: Session) -> NoiseZone:
 
 
 @pytest.fixture
+def sample_noise_zone_night(session: Session) -> NoiseZone:
+    """Insert and return a sample night noise zone (Ln indicator) for Praha 4."""
+    zone = NoiseZone(
+        zone_id="NZ-002",
+        district="Praha 4",
+        noise_source="road",
+        indicator="Ln",
+        db_low=45.0,
+        db_high=55.0,
+        geometry_geojson='{"type":"Polygon","coordinates":[[[14.4,50.0],[14.5,50.0],[14.5,50.1],[14.4,50.1],[14.4,50.0]]]}',
+        year=2022,
+    )
+    session.add(zone)
+    session.commit()
+    session.refresh(zone)
+    return zone
+
+
+@pytest.fixture
 def sample_water_station(session: Session) -> WaterStation:
     """Insert and return a sample water station."""
     ws = WaterStation(

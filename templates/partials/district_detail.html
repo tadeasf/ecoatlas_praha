@@ -2,11 +2,17 @@
     <div class="detail-grid">
         <div class="card">
             <h3>Environment Score</h3>
+            {% if score is not none %}
             <div class="stat-value">{{ score }}</div>
             <div class="stat-label">out of 100</div>
+            {% else %}
+            <div class="stat-value" style="color: var(--text-muted);">N/A</div>
+            <div class="stat-label">Insufficient data</div>
+            {% endif %}
             <div style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">
                 {% if avg_aqi %}Air (IKO): {{ avg_aqi }}{% endif %}
-                {% if avg_noise %} &bull; Noise: {{ "%.1f"|format(avg_noise) }} dB{% endif %}
+                {% if noise_day_db %} &bull; Noise D: {{ "%.1f"|format(noise_day_db) }} dB{% endif %}
+                {% if noise_night_db %} &bull; N: {{ "%.1f"|format(noise_night_db) }} dB{% endif %}
             </div>
         </div>
 

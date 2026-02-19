@@ -4,12 +4,53 @@ from contextlib import asynccontextmanager
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import FastAPI
 from loguru import logger
+from sqlmodel import Session
 
 import ecoatlas_praha.models  # noqa: F401 — ensure all models register with SQLModel metadata
 from ecoatlas_praha.config import get_settings
 from ecoatlas_praha.database import create_engine_instance, create_tables
+from ecoatlas_praha.ingestion.noise_importer import backfill_noise_districts
 from ecoatlas_praha.ingestion.scheduler import register_jobs
+from ecoatlas_praha.ingestion.seed_water import seed_water_stations
+from ecoatlas_praha.ingestion.temperature_fetcher import ingest_district_temperatures
+from ecoatlas_praha.services.temperature_service import seed_monthly_norms
 from ecoatlas_praha.utils.logging import setup_logging
+
+
+async def _seed_reference_data(engine) -> None:
+    """Seed reference/static data tables on every startup.
+
+    Calls idempotent seed functions for water stations, temperature norms,
+    current district temperatures, and noise district backfill.
+    All calls are wrapped individually so one failure doesn't block others.
+    """
+    with Session(engine) as session:
+        try:
+            count = seed_monthly_norms(session)
+            logger.info("Seed: {} temperature norms inserted", count)
+        except Exception as exc:
+            logger.error("Temperature norms seed failed: {}", exc)
+
+    with Session(engine) as session:
+        try:
+            count = seed_water_stations(session)
+            logger.info("Seed: {} water stations inserted", count)
+        except Exception as exc:
+            logger.error("Water station seed failed: {}", exc)
+
+    with Session(engine) as session:
+        try:
+            count = await ingest_district_temperatures(session)
+            logger.info("Seed: {} temperature records inserted", count)
+        except Exception as exc:
+            logger.error("Temperature ingestion seed failed: {}", exc)
+
+    with Session(engine) as session:
+        try:
+            count = backfill_noise_districts(session)
+            logger.info("Seed: {} noise zones backfilled", count)
+        except Exception as exc:
+            logger.error("Noise district backfill failed: {}", exc)
 
 
 async def _initial_sync_if_empty(engine) -> None:
@@ -20,7 +61,7 @@ async def _initial_sync_if_empty(engine) -> None:
     cron trigger.
     """
     import httpx
-    from sqlmodel import Session, select
+    from sqlmodel import select
 
     from ecoatlas_praha.ingestion.chmi_fetcher import ingest_chmu_hourly, sync_stations
     from ecoatlas_praha.ingestion.noise_importer import fetch_noise_from_api
@@ -82,6 +123,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
 
     # Initial data sync if DB is empty
     await _initial_sync_if_empty(engine)
+
+    # Seed reference data (idempotent)
+    await _seed_reference_data(engine)
 
     # Scheduler
     scheduler = AsyncIOScheduler()

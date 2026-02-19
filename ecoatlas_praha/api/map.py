@@ -11,9 +11,12 @@ from ecoatlas_praha.models.aqi import AqiHourly
 from ecoatlas_praha.models.station import Station
 from ecoatlas_praha.models.water import WaterStation
 from ecoatlas_praha.services.district_aqi import get_district_aqi_map
-from ecoatlas_praha.services.environment_score import compute_district_score
+from ecoatlas_praha.services.environment_score import (
+    compute_district_score,
+    compute_noise_sub_score,
+)
 from ecoatlas_praha.services.geojson_builder import build_air_quality_geojson
-from ecoatlas_praha.services.noise_service import get_noise_stats
+from ecoatlas_praha.services.noise_service import get_noise_stats_by_period
 
 router = APIRouter(prefix="/map", tags=["map"])
 
@@ -101,16 +104,19 @@ def get_district_scores(session: SessionDep) -> list[dict[str, Any]]:
         aqi_info = aqi_map[district_name]
         avg_aqi = aqi_info["avg_aqi"]
 
-        noise_stats = get_noise_stats(session, district_name)
-        avg_noise = noise_stats["avg_db_high"]
+        noise_periods = get_noise_stats_by_period(session, district_name)
+        day_db = noise_periods["day"]["avg_db_high"] if noise_periods["day"] else None
+        night_db = noise_periods["night"]["avg_db_high"] if noise_periods["night"] else None
+        noise_sub = compute_noise_sub_score(day_db=day_db, night_db=night_db)
 
-        score = compute_district_score(air=avg_aqi, noise=avg_noise)
+        score = compute_district_score(air=avg_aqi, noise=noise_sub)
 
         districts.append(
             {
                 "district": district_name,
                 "avg_aqi": avg_aqi,
-                "avg_noise": avg_noise,
+                "noise_day_db": day_db,
+                "noise_night_db": night_db,
                 "score": score,
                 "is_interpolated": aqi_info["is_interpolated"],
                 "nearest_station_id": aqi_info["nearest_station_id"],

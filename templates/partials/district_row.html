@@ -22,13 +22,20 @@
         {% endif %}
     </td>
     <td>
-        {% if d.avg_noise %}
-        {{ "%.1f"|format(d.avg_noise) }} dB
+        {% if d.noise_day_db or d.noise_night_db %}
+            D: {{ "%.0f"|format(d.noise_day_db) if d.noise_day_db else "–" }}
+            / N: {{ "%.0f"|format(d.noise_night_db) if d.noise_night_db else "–" }} dB
         {% else %}
         <span style="color: var(--text-muted);">N/A</span>
         {% endif %}
     </td>
-    <td style="font-family: var(--font-mono);">{{ d.score }}</td>
+    <td style="font-family: var(--font-mono);">
+        {% if d.score is not none %}
+        {{ d.score }}
+        {% else %}
+        <span style="color: var(--text-muted);" title="Insufficient data">N/A</span>
+        {% endif %}
+    </td>
 </tr>
 <tr>
     <td colspan="5" id="detail-{{ loop.index }}" style="padding: 0;"></td>

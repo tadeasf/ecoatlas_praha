@@ -15,8 +15,15 @@ from ecoatlas_praha.models.station import Station
 from ecoatlas_praha.services.air_quality import get_limit_exceedances
 from ecoatlas_praha.services.aqi_calculator import IKO_BREAKPOINTS, calculate_pollutant_index
 from ecoatlas_praha.services.district_aqi import get_district_aqi_map
-from ecoatlas_praha.services.environment_score import compute_district_score
-from ecoatlas_praha.services.noise_service import get_noise_by_source, get_noise_stats
+from ecoatlas_praha.services.environment_score import (
+    compute_district_score,
+    compute_noise_sub_score,
+)
+from ecoatlas_praha.services.noise_service import (
+    get_noise_by_source,
+    get_noise_stats,
+    get_noise_stats_by_period,
+)
 from ecoatlas_praha.services.temperature_service import get_city_temperature_overview
 
 templates = Jinja2Templates(directory=str(PROJECT_ROOT / "templates"))
@@ -192,17 +199,20 @@ def district_rows(request: Request, session: SessionDep) -> HTMLResponse:
         aqi_info = aqi_map[district_name]
         avg_aqi = aqi_info["avg_aqi"]
 
-        noise_stats = get_noise_stats(session, district_name)
-        avg_noise = noise_stats["avg_db_high"]
+        noise_periods = get_noise_stats_by_period(session, district_name)
+        day_db = noise_periods["day"]["avg_db_high"] if noise_periods["day"] else None
+        night_db = noise_periods["night"]["avg_db_high"] if noise_periods["night"] else None
+        noise_sub = compute_noise_sub_score(day_db=day_db, night_db=night_db)
 
-        score = compute_district_score(air=avg_aqi, noise=avg_noise)
+        score = compute_district_score(air=avg_aqi, noise=noise_sub)
 
         districts.append(
             {
                 "district": district_name,
                 "station_count": station_counts.get(district_name, 0),
                 "avg_aqi": avg_aqi,
-                "avg_noise": avg_noise,
+                "noise_day_db": day_db,
+                "noise_night_db": night_db,
                 "score": score,
                 "is_interpolated": aqi_info["is_interpolated"],
                 "nearest_station_name": aqi_info.get("nearest_station_name"),
@@ -246,8 +256,11 @@ def district_detail(
         select(Station).where(Station.district == district).order_by(Station.name)
     ).all()
 
-    # Noise breakdown by source
-    noise_stats = get_noise_stats(session, district)
+    # Noise breakdown by period
+    noise_periods = get_noise_stats_by_period(session, district)
+    day_db = noise_periods["day"]["avg_db_high"] if noise_periods["day"] else None
+    night_db = noise_periods["night"]["avg_db_high"] if noise_periods["night"] else None
+    noise_sub = compute_noise_sub_score(day_db=day_db, night_db=night_db)
 
     # Get per-source for this district
     noise_stmt = (
@@ -275,8 +288,7 @@ def district_detail(
         )
     ).one()
     avg_aqi = round(float(avg_aqi_row), 1) if avg_aqi_row else None
-    avg_noise = noise_stats["avg_db_high"]
-    score = compute_district_score(air=avg_aqi, noise=avg_noise)
+    score = compute_district_score(air=avg_aqi, noise=noise_sub)
 
     return templates.TemplateResponse(
         "partials/district_detail.html",
@@ -286,7 +298,8 @@ def district_detail(
             "stations": stations,
             "noise_by_source": noise_by_source,
             "avg_aqi": avg_aqi,
-            "avg_noise": avg_noise,
+            "noise_day_db": day_db,
+            "noise_night_db": night_db,
             "score": score,
         },
     )

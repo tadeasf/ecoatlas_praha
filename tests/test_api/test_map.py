@@ -60,6 +60,8 @@ def test_district_scores_with_data(
     assert "district" in district
     assert "score" in district
     assert "avg_aqi" in district
+    assert "noise_day_db" in district
+    assert "noise_night_db" in district
 
 
 def test_air_history(client: TestClient, sample_aqi: AqiHourly) -> None:

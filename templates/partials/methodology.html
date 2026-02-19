@@ -1,0 +1,71 @@
+<div class="methodology">
+    <h2>Methodology</h2>
+
+    <details>
+        <summary>Environment Score (0-100)</summary>
+        <div class="methodology-content">
+            <p>
+                Each district receives a composite score from <strong>0</strong> (worst)
+                to <strong>100</strong> (best), combining multiple environmental indicators:
+            </p>
+            <ul>
+                <li><strong>Air Quality (40%)</strong> — based on the IKO index (1-6 scale, where 1 = very good)</li>
+                <li><strong>Noise (25%)</strong> — pre-normalized from day/night dB levels (see below)</li>
+                <li><strong>Water Quality (15%)</strong> — when available, on a 0-100 scale</li>
+                <li><strong>Temperature Deviation (20%)</strong> — deviation from seasonal norms</li>
+            </ul>
+            <p>
+                <strong>Both air quality and noise data are required</strong> for a valid score.
+                If either is missing, the score displays as "N/A" rather than a misleading number.
+                Districts shown in gray on the map have insufficient data.
+            </p>
+        </div>
+    </details>
+
+    <details>
+        <summary>Noise Metrics: Day vs Night</summary>
+        <div class="methodology-content">
+            <p>
+                Noise data distinguishes two indicators from the EU Environmental Noise Directive:
+            </p>
+            <ul>
+                <li><strong>Lden (Day-Evening-Night)</strong> — weighted 24h average. Range 40-80 dB maps to score 100-0.</li>
+                <li><strong>Ln (Night)</strong> — 22:00-06:00 average. Range 35-70 dB maps to score 100-0 (harsher scale).</li>
+            </ul>
+            <p>
+                The <strong>worst (minimum) of day and night scores</strong> determines the noise sub-score.
+                Night noise uses a stricter scale because chronic night-time exposure above 45 dB
+                is linked to cardiovascular risk (WHO Night Noise Guidelines).
+                Czech national limits: Lden &le; 60 dB, Ln &le; 50 dB for residential areas.
+            </p>
+        </div>
+    </details>
+
+    <details>
+        <summary>AQI Interpolation</summary>
+        <div class="methodology-content">
+            <p>
+                Districts without their own CHMU monitoring station receive an <strong>estimated AQI</strong>
+                from the nearest station, shown in <em>italics</em> with a tilde (~). The estimation uses
+                straight-line distance to the closest active station.
+            </p>
+            <p>
+                <strong>Caveats:</strong> Air quality can vary significantly over short distances due to
+                local sources (traffic, industry). Interpolated values are approximations and should be
+                interpreted with caution, especially for districts far from any station (&gt; 5 km).
+            </p>
+        </div>
+    </details>
+
+    <details>
+        <summary>Data Sources</summary>
+        <div class="methodology-content">
+            <ul>
+                <li><strong>Air Quality</strong> — Czech Hydrometeorological Institute (CHMU), hourly updates</li>
+                <li><strong>Noise Zones</strong> — IPR Praha strategic noise maps (EU directive 2002/49/EC)</li>
+                <li><strong>Temperature</strong> — Open-Meteo API, hourly forecasts for Prague center</li>
+                <li><strong>Water Stations</strong> — Seeded from known Prague monitoring points on Vltava and tributaries</li>
+            </ul>
+        </div>
+    </details>
+</div>

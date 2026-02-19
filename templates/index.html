@@ -59,6 +59,8 @@
 <div hx-get="/partials/alerts-list" hx-trigger="load, every 2m" hx-swap="innerHTML">
     <p style="color: var(--text-muted);">Checking for alerts...</p>
 </div>
+
+{% include "partials/methodology.html" %}
 {% endblock %}
 
 {% block scripts %}

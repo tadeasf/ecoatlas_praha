@@ -110,3 +110,22 @@ class TestPartials:
         resp = client.get("/partials/district-detail?district=Praha+4")
         assert resp.status_code == 200
         assert "Praha 4" in resp.text or "score" in resp.text.lower()
+
+
+class TestMethodology:
+    """Test that methodology sections appear on pages."""
+
+    def test_map_has_methodology(self, client: TestClient) -> None:
+        resp = client.get("/map")
+        assert resp.status_code == 200
+        assert "Methodology" in resp.text
+
+    def test_districts_has_methodology(self, client: TestClient) -> None:
+        resp = client.get("/districts")
+        assert resp.status_code == 200
+        assert "Methodology" in resp.text
+
+    def test_index_has_methodology(self, client: TestClient) -> None:
+        resp = client.get("/")
+        assert resp.status_code == 200
+        assert "Methodology" in resp.text
